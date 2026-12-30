@@ -6,15 +6,17 @@
 
 Students may remember a definition without being able to explain its consequences. Our prototype provides a short practice loop: initial explanation, a concept-specific defense question, a brief lesson/activity, and a new application question. It supports preparation; it does not certify employability or detect true understanding with certainty.
 
-The first validated domain is placement-focused CS fundamentals. The content format remains extensible. A focused, reviewed study is more useful than an unvalidated general-purpose claim.
+The proposed study covers placement-focused CS fundamentals. Subject approval was confirmed for [pilot v1](PILOT_REVIEW.md), covering database indexes, data normalization, stacks and queues, and testing. Two independent graders will calibrate on 12 synthetic answers before the materials are frozen.
 
 ## Research questions
 
-1. Primary: Does adding question-specific rubrics and reference material improve AI agreement with independent human grades relative to a general scoring prompt?
+1. Does giving an LLM the grading rubric and reference improve its agreement with human graders who use the same materials?
 2. Exploratory: How do these methods behave on correct paraphrases, keyword-heavy wrong answers, short correct answers, uncertainty and prompt-injection attempts?
 3. Optional later study: Does targeted practice improve performance on unseen related questions compared with generic feedback under equal practice time?
 
-Questions 1–2 are the current experiment scope. Question 3 requires real participants, a comparison condition and an approved design. The current app does not randomize participants or implement a controlled learning-gain study. Do not infer a learning gain from its session scores.
+Question 1 is primary. Compare Method 3 with Method 1 on the same answers. Method 3 and the two independent graders share a rubric and reference, so a lower error measures closer agreement under those materials. They could still share a mistaken assumption. Question 2 is exploratory.
+
+Question 3 requires real participants, a comparison condition and an approved design. The current app does not randomize participants or implement a controlled learning-gain study. Do not infer a learning gain from its session scores.
 
 ## Deliverables and acceptance
 
@@ -34,7 +36,7 @@ Questions 1–2 are the current experiment scope. Question 3 requires real parti
 |---|---|---|
 | Week 1: content and setup | Everyone runs the app; select and review concept packs | Faculty approves scope; content reviewer signs off |
 | Week 2: pilot | Small pilot dataset, trial human grades, confusing rubrics corrected | Freeze rubrics and prompts before final answers are scored |
-| Week 3: final evaluation | Approximately 60–100 answers as a practical pilot target; independent grading and real calls | All exclusions recorded; no tuning on test results |
+| Week 3: final evaluation | Approximately 60–100 separate test answers, independent grading and recorded model calls | All exclusions recorded and no tuning on test results |
 | Week 4: analysis and defense | Results, report, demo, individual viva practice | All four members can explain their own work |
 
 The suggested answer count is a feasibility target, not a statistical power calculation. Agree the final design with the supervisor. Start smaller for pipeline testing.

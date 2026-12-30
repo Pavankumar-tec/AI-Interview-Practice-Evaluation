@@ -10,11 +10,15 @@ cd AI-Interview-Practice-Evaluation
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-python app.py
+python -B -m unittest discover -s tests -p test_offline_demo.py -v
+python app.py --offline
 ```
 
-Open http://127.0.0.1:5000. The app creates a `learning_sessions` table on demand. It never reads old generated benchmark tables. The old seed command is retired. Stop the server with Ctrl+C.
+Open http://127.0.0.1:5000 and confirm that the header says **Offline demo**. The `--offline` flag binds the server to loopback, bypasses provider configuration and uses `instance/practice-demo.sqlite3`. All fonts, illustrations and scoring logic are local. Opening an optional reference link requires internet access. Stop the server with Ctrl+C. Use `python app.py --offline --port 5055` if port 5000 is in use.
+
+Filter or search for a concept and use its bookmark to save it in this browser. **My sessions** keeps up to 50 links in the current tab. Submitted answers are stored in SQLite. Unsubmitted drafts survive in-page navigation only. Closing the tab can clear the list without removing stored answers. Keep session links and exported JSON private.
+
+During **Defend**, reload the page and try **Export session**. Both should show the original answer without an evaluation. Submit a defense to see the lesson and the labeled hints. The UI omits numeric offline scores. The JSON export after defense includes the evaluator's keyword-coverage metric, which cannot establish correctness.
 
 In PowerShell use `.venv\Scripts\Activate.ps1` instead of `source`. Use `py` if `python` is not installed as a command on your machine.
 
@@ -30,7 +34,7 @@ export LLM_API_KEY
 python app.py
 ```
 
-Other implemented providers: `gemini`, `anthropic`. The selected model must support the adapter’s JSON/text output and temperature settings. Provider errors stop the request without substituting demo scores. For offline mode: `unset LLM_PROVIDER LLM_MODEL LLM_API_KEY`.
+The other implemented providers are `gemini` and `anthropic`. The selected model must support the adapter’s JSON/text output and temperature settings. Provider errors stop the request without substituting demo scores. Live usage may incur provider fees. Restart with `python app.py --offline` to run locally even if provider variables are still set.
 
 PowerShell:
 
@@ -56,6 +60,8 @@ python -m scripts.study review-sheet data/pilot.example.jsonl --reviewer reviewe
 The example answers are authored workflow examples, not student data. Output paths are exclusive: re-running with the same path fails instead of overwriting records. Use a new run directory each time. Offline methods intentionally use the same keyword heuristic and cannot establish the three-method hypothesis.
 
 ## 4. Prepare the actual study
+
+For the four-topic calibration pilot, follow the [v1 packet and return checklist](PILOT_REVIEW.md). Use `python -I -S -B scripts/prepare_pilot.py --check` to verify existing packets. The generic `study review-sheet` command below produces a different worksheet with only a total and notes.
 
 Person 2 obtains content/rubric sign-off. Person 3 creates `data/private/final.jsonl`, one JSON object per line. Use `data/pilot.example.jsonl` as a format example. Required fields:
 

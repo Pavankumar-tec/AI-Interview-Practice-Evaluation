@@ -64,6 +64,20 @@ class AnalysisTests(unittest.TestCase):
         with self.assertRaises(ValueError):analyze(records+[records[0]],reviews)
         records[0]['evaluation']['engine']='live_llm'
         with self.assertRaises(ValueError):analyze(records,reviews)
+    def test_kappa_preserves_half_points_in_human_means_and_predictions(self):
+        records, reviews = self.records()
+        for review in reviews:
+            scores = (8, 8, 10) if review['reviewer_id'] == 'reviewer_1' else (8, 9, 10)
+            review['overall_score'] = scores[int(review['sample_id'])]
+        for record in records:
+            record['evaluation']['overall_score'] = (8.5, 8, 10)[int(record['sample_id'])]
+
+        # Human bins [16, 17, 20] vs [17, 16, 20]. Whole-point rounding hides both errors.
+        # Mean squared disagreement is 2/3 observed and 52/9 under independence.
+        result = analyze(records, reviews)
+        for method in METHODS:
+            self.assertAlmostEqual(result['methods'][method]['quadratic_weighted_kappa'], 23 / 26)
+
     def test_constant_scores_have_no_fake_correlation(self):
         records,reviews=self.records()
         for r in records:r['evaluation']['overall_score']=5
@@ -85,3 +99,18 @@ class LiveSchemaTests(unittest.TestCase):
             actual=evaluate_interview_response(q,'Some answer',provider_config={'api_key':'test','model':'test'})
         self.assertEqual(actual['usage']['total_tokens'],123);self.assertIsNone(actual['token_cost'])
         self.assertEqual(actual['model'],'test-resolved');self.assertTrue(actual['research_eligible'])
+
+    def test_groq_provider_uses_groq_openai_compatible_endpoint(self):
+        from services.llm_service import call_live_llm
+        fake_response = unittest.mock.MagicMock()
+        fake_response.json.return_value = {
+            'choices': [{'message': {'content': '{"overall_score": 8}'}}],
+            'model': 'llama-3.3-70b-versatile',
+            'usage': {'total_tokens': 42},
+        }
+        with patch('services.llm_service.requests.post', return_value=fake_response) as post:
+            result = call_live_llm('prompt', 'sys', provider='groq', api_key='test-key', model='llama-3.3-70b-versatile')
+        post.assert_called_once()
+        self.assertEqual(post.call_args.args[0], 'https://api.groq.com/openai/v1/chat/completions')
+        self.assertEqual(result['model'], 'llama-3.3-70b-versatile')
+        self.assertEqual(result['usage']['total_tokens'], 42)

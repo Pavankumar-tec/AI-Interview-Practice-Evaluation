@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite*
+.env
+.env.*
+instance/
+data/private/
+results/
+playwright-report/
+tests/
+docs/
+HANDOFF.md
+README.md
+.github/
+.git/

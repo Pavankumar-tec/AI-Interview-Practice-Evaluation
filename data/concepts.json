@@ -5,7 +5,7 @@
     "explain": "Why can an index make a database lookup faster?",
     "defend": "Why should we not index every column?",
     "transfer": "A log table receives frequent inserts and rare searches by timestamp. What would you measure before adding a timestamp index?",
-    "lesson": "An index is an additional lookup structure. It can reduce rows examined for suitable queries, but needs storage and maintenance during writes. The planner may prefer a scan when many rows match. Compare representative query plans and read/write timings before choosing an index.",
+    "lesson": "A database can scan a table row by row or use a separate index to locate matching rows. For example, a B-tree on order number lets the planner follow a few branches to the matching entry, then fetch the row. If most rows match, a scan may cost less than many separate fetches. Each index takes space and adds work to inserts and changes to indexed values. Compare plans and time representative reads and writes with and without the index. Weigh the savings per search against how often searches and writes occur.",
     "keywords": [
       "lookup",
       "storage",
@@ -21,19 +21,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: Why can an index make a database lookup faster? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for describing a separate search structure that maps values to matching rows or their locations. 2 for identifying a lookup aid without saying what it locates. 0 for claiming the database must rearrange every row or cache every answer.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for explaining how a selective lookup skips unrelated rows and reduces work compared with a scan. 2 for mentioning fewer rows or faster access without the mechanism. 0 for saying an index always reads every row faster.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for tracing a lookup such as finding an order number in an index and fetching that order. 1 for naming a plausible indexed column alone. 0 for no example or an unrelated operation.",
           "max_score": 2
         }
       ],
@@ -41,19 +41,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: Why should we not index every column? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for both extra storage and maintenance on writes. 2 for either cost. 0 for omitting both costs or calling indexes free.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for weighing how often a query can benefit against the cost paid on changes. Accept a planner choosing a scan when many rows match. 2 for describing one side of the trade-off. 0 for assuming every index speeds up every workload.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for linking a specific column or workload to a decision, such as skipping a rarely searched field on a busy table. 1 for naming a table without a workload. 0 for no relevant case.",
           "max_score": 2
         }
       ],
@@ -61,19 +61,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: A log table receives frequent inserts and rare searches by timestamp. What would you measure before adding a timestamp index? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for measuring timestamp search performance and insert cost with and without the index. Accept latency or throughput. 2 for measuring only one workload or omitting the baseline. 0 for relying only on table size or intuition.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for comparing the total cost of frequent writes with savings on rare searches, allowing a strict search deadline to matter. 2 for acknowledging the trade-off without considering frequency or deadlines. 0 for assuming faster searches settle the decision.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for a realistic trial such as replaying a typical insert stream and representative time ranges on comparable log data. 1 for an unspecified benchmark. 0 for no applicable measurement plan.",
           "max_score": 2
         }
       ]
@@ -167,7 +167,7 @@
     "explain": "Why separate customer details from order records?",
     "defend": "What goes wrong when a customer address is copied into every order and updated inconsistently?",
     "transfer": "A receipt must preserve the address at purchase time. Would you always replace that address with a link to the current customer address? Explain.",
-    "lesson": "Normalization reduces redundant facts and update anomalies by modeling dependencies. An order can reference a customer. Historical snapshots, such as the address used on a receipt, may intentionally preserve a different fact from the current address. Model the meaning of the data before removing repetition.",
+    "lesson": "A customer's current address describes the customer. If every order stores a separate copy, a move requires many edits and a missed edit can leave conflicting addresses. Store the current address once in a customer record and let orders refer to it by customer ID. Ask what each address means before removing a copy. A receipt records the address used when the order was placed. An immutable order snapshot or a link to a preserved address version keeps that historical fact intact when the current address changes.",
     "keywords": [
       "redundancy",
       "update",
@@ -176,26 +176,26 @@
     ],
     "activity": "Separate current customer facts from purchase-time facts.",
     "sources": [
-      "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description"
+      "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description"
     ],
     "rubrics": {
       "explain": [
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: Why separate customer details from order records? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for storing shared customer facts once and linking orders to that customer, for example by ID. 2 for separating the records without a link or for mentioning duplicates alone. 0 for keeping independent copies as the only current record.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for explaining how one authoritative edit prevents conflicting copies across orders. 2 for mentioning less repetition or easier updates without connecting the two. 0 for claiming that separate tables automatically guarantee correct data.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for showing how two orders for one customer use the same current detail. 1 for naming a shared field without showing its use. 0 for no example or for treating a purchase-specific amount as a shared customer fact.",
           "max_score": 2
         }
       ],
@@ -203,19 +203,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: What goes wrong when a customer address is copied into every order and updated inconsistently? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for identifying conflicting versions of the same current address after only some copies change. Accept 'update anomaly' with an explanation. 2 for recognizing stale data or repeated work alone. 0 for saying every copy updates automatically.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for tracing a missed edit to different answers depending on which order a reader uses. 2 for identifying a missed edit without its effect. 0 for treating deliberate historical records as necessarily inconsistent.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for a concrete consequence, such as sending a new shipment to the old address retrieved from an earlier order. 1 for a vague risk such as confusion. 0 for no relevant consequence.",
           "max_score": 2
         }
       ],
@@ -223,19 +223,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: A receipt must preserve the address at purchase time. Would you always replace that address with a link to the current customer address? Explain. Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for distinguishing the purchase-time address from the current address and rejecting a mutable link alone. 2 for choosing to preserve the old address without distinguishing the facts. 0 for replacing the receipt address whenever the customer moves.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for explaining how a later edit would change a reprinted receipt and why a snapshot or fixed version prevents this. 2 for mentioning history without explaining the effect of a change. 0 for claiming a live link always preserves history.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for a workable design such as copying the address at checkout or storing an immutable address version ID. 1 for saying to keep history without a mechanism. 0 for relying on a link to the latest address alone.",
           "max_score": 2
         }
       ]
@@ -572,7 +572,7 @@
     "explain": "Explain FIFO and LIFO with an example each.",
     "defend": "Why does undo commonly use stack-like behavior?",
     "transfer": "A task queue has several workers. Does FIFO dequeue order guarantee tasks finish in FIFO order?",
-    "lesson": "A queue removes items in first-in-first-out order; a stack removes the newest item first. Ordering of removal does not guarantee ordering of completion when multiple workers run for different durations. Distinguish data structure semantics from scheduling and completion behavior.",
+    "lesson": "A stack removes the most recent item first (LIFO). Push A then B and the next pop returns B. Undo can store each edit so that the last change is reversed first. A queue removes the oldest item first (FIFO). Append A then B and the first removal returns A. In Python, a deque supports append on the right and popleft on the left. With multiple workers, a removal hands off a task. If A takes ten seconds and B takes one, B can finish first even when A left the queue first.",
     "keywords": [
       "FIFO",
       "LIFO",
@@ -588,19 +588,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: Explain FIFO and LIFO with an example each. Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for both rules, oldest item out first for FIFO and newest out first for LIFO. Accept plain language. 2 for one correct rule. 0 for reversing both rules or only naming the abbreviations.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for explaining where each item is removed relative to insertion, or tracing both removal orders after the same arrivals. 2 for tracing one structure. 0 for treating the two removal orders as identical.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for two fitting examples such as a checkout line and a pile of plates, or a worked sequence for each. 1 for one fitting example. 0 for neither.",
           "max_score": 2
         }
       ],
@@ -608,19 +608,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: Why does undo commonly use stack-like behavior? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for recording edits and undoing the most recent remaining change first. Accept a history list with a cursor. 2 for naming LIFO without connecting it to edits. 0 for routinely undoing the oldest edit first.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for explaining how reversing the latest change restores the prior state and exposes the next change to undo. 2 for mentioning only a return to an earlier state. 0 for claiming that removal order never matters.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for tracing two edits and the effect of undo, such as typing A then B and seeing A after undo. 1 for mentioning an editor action without the resulting state. 0 for no applicable example.",
           "max_score": 2
         }
       ],
@@ -628,19 +628,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: A task queue has several workers. Does FIFO dequeue order guarantee tasks finish in FIFO order? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for distinguishing FIFO removal from completion and stating that completion order can differ. 2 for answering no without identifying the ordered event. 0 for treating FIFO removal as a guarantee of FIFO completion.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for connecting overlapping execution on different workers to unequal durations or interruptions. 2 for mentioning concurrency or duration alone. 0 for assuming the next worker must wait for the previous task to finish.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for a counterexample with an earlier slow task and a later fast task that finishes first on another worker. 1 for two tasks without a clear finishing order. 0 for no example or one that requires reversing the dequeue order.",
           "max_score": 2
         }
       ]
@@ -734,7 +734,7 @@
     "explain": "How does a unit test help you trust a function?",
     "defend": "Does passing ten examples prove a function is correct for every input?",
     "transfer": "A function works for normal prices but fails on zero and negative values. How would you choose tests and specify expected behavior?",
-    "lesson": "Tests check specified behavior for selected inputs and conditions. Passing tests is evidence, not a universal proof. Include boundaries, invalid inputs, and meaningful failure cases. Define intended behavior before asserting it; use broader techniques when appropriate.",
+    "lesson": "A unit test runs a small piece of code under chosen conditions and compares what it does with a stated expectation. For example, assertEqual checks a returned amount and assertRaises checks for an expected exception. A passing test supports that case. Inputs outside the examples can still expose defects. For a price rule, first decide whether zero is valid and how negative inputs should be handled. Check a normal price, values at and on both sides of zero, and the specified outcome for each. Keep failure cases as regression tests.",
     "keywords": [
       "boundary",
       "input",
@@ -750,19 +750,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: How does a unit test help you trust a function? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for running a function with chosen inputs and comparing its return value, exception or effect with an expectation. 2 for running examples without an explicit check. 0 for assuming a successful launch proves the result.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for explaining how an independent expectation exposes a mismatch now or after a change. 2 for saying tests catch bugs without explaining how. 0 for using the function's own output as the sole standard of correctness.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for a concrete input and expected result or exception, such as expecting 5 from adding 2 and 3. 1 for a named case without its expected behavior. 0 for no relevant example.",
           "max_score": 2
         }
       ],
@@ -770,19 +770,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: Does passing ten examples prove a function is correct for every input? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for limiting the evidence to cases tested and recognizing that an untested input could fail. Accept the exception of an exhaustively checked finite domain with correct expectations. 2 for a bare no. 0 for claiming ten passing examples always prove correctness.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for explaining how all ten examples could miss a branch, boundary or class of inputs. 2 for saying more cases exist without showing why they matter. 0 for assuming any fixed number guarantees coverage.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for an explicit counterexample such as ten positive divisors passing while zero triggers an unhandled error. 1 for an unconnected edge case. 0 for no relevant example.",
           "max_score": 2
         }
       ],
@@ -790,19 +790,19 @@
         {
           "id": "correctness",
           "name": "Correctness",
-          "description": "Accurately answers: A function works for normal prices but fails on zero and negative values. How would you choose tests and specify expected behavior? Avoids misconceptions contradicted by the concept reference.",
+          "description": "4 for stating expected behavior for both zero and a negative price under a clear rule. Accept different justified policies. 2 for specifying only one outcome. 0 for accepting whatever the function currently returns.",
           "max_score": 4
         },
         {
           "id": "reasoning",
           "name": "Reasoning",
-          "description": "Explains why the mechanism or trade-off follows, rather than only naming terms.",
+          "description": "4 for explaining why testing the boundary and both sides can expose a comparison or validation error missed by normal prices. 2 for identifying zero as special without explaining the risk. 0 for testing only typical prices.",
           "max_score": 4
         },
         {
           "id": "application",
           "name": "Concrete application",
-          "description": "Uses an appropriate example or applies reasoning to the stated situation.",
+          "description": "2 for concrete checks such as accepting 1 and 0 unchanged and expecting a validation error for -1 under a nonnegative rule. 1 for values without all expected results. 0 for no executable case or cases contradicting the stated rule.",
           "max_score": 2
         }
       ]

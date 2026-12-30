@@ -6,8 +6,13 @@ def call_live_llm(prompt, system_instruction='', provider='openai', api_key='', 
     if not api_key or not model:
         return None
     try:
-        if provider == 'openai':
-            response = requests.post('https://api.openai.com/v1/chat/completions',
+        if provider in ('openai', 'groq'):
+            url = (
+                'https://api.openai.com/v1/chat/completions'
+                if provider == 'openai'
+                else 'https://api.groq.com/openai/v1/chat/completions'
+            )
+            response = requests.post(url,
                 headers={'Authorization': 'Bearer ' + api_key}, json={
                     'model': model, 'messages': [{'role': 'system', 'content': system_instruction}, {'role': 'user', 'content': prompt}],
                     'temperature': 0.2, 'response_format': {'type': 'json_object'}}, timeout=60)

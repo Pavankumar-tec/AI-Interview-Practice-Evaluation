@@ -17,9 +17,10 @@ Status reflects implementation, not completion of the actual research.
 
 ## Invi — integration lead
 
-- [ ] Run the app on the presentation laptop.
+- [ ] Rehearse on the presentation laptop. The [local rehearsal](VERIFICATION.md) passed on the development machine.
 - [ ] Select a supported model and verify one live pilot call.
-- [ ] Agree API budget, final dataset size and deadlines.
+- [x] Confirm the research question, deadline, written AI-use rules and team responsibilities.
+- [ ] Agree API budget and final dataset size.
 - [ ] Freeze final code/content/prompts after pilot review.
 - [ ] Run the real three-condition benchmark and inspect exclusions.
 - [ ] Review analysis with supervisor; reproduce from frozen files.
@@ -29,7 +30,7 @@ Status reflects implementation, not completion of the actual research.
 - [ ] Read each selected reference and record section/title/access date.
 - [ ] Write specific expected points and acceptable paraphrases per question.
 - [ ] Identify common misconceptions and matched transfer difficulty.
-- [ ] Obtain qualified content/rubric sign-off.
+- [x] Obtain qualified content/rubric sign-off for the four [v1 pilot topics](PILOT_REVIEW.md).
 - [ ] Build a literature matrix: paper, problem, method, dataset, limitation, relation to our work.
 
 ## Person 3 — dataset and testing
@@ -42,7 +43,8 @@ Status reflects implementation, not completion of the actual research.
 
 ## Person 4 — reviews and report
 
-- [ ] Arrange two qualified graders and rubric training on pilot examples.
+- [x] Arrange two qualified graders and prepare separate v1 packets.
+- [ ] Calibrate on pilot examples with the two independent graders.
 - [ ] Distribute separate blind sheets and track completion.
 - [ ] Preserve original independent scores and disagreement notes.
 - [ ] Assemble report using actual outputs, not expected results.

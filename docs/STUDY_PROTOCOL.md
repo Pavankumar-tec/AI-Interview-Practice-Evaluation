@@ -2,9 +2,22 @@
 
 ## Primary experiment
 
-Compare the same frozen model under three information conditions: question/answer only; question/answer plus rubric; question/answer plus rubric and reference. Output instructions, temperature and dataset stay constant. Reference material and rubrics are withheld from the general baseline. The result is an evaluation of this configuration on this dataset, not all LLMs.
+**Does giving an LLM the grading rubric and reference improve its agreement with human graders who use the same materials?**
 
-Select a manageable set from the 12 draft concept packs. Person 2 and a qualified reviewer should replace broad rubric descriptions with concept-specific observable anchors and acceptable alternatives. Keep pilot answers separate from the final test set. Record content approval, versions and the study plan before collecting final results.
+| Condition | Materials available for grading |
+|---|---|
+| Method 1 | Question and answer |
+| Method 2 | Question, answer and weighted rubric |
+| Method 3 | Question, answer, weighted rubric and reference |
+| Each human grader | The same materials as Method 3, with no model output or other grader's score |
+
+Use the same frozen model, output instructions, temperature and dataset across the three methods. Method 3 and the human graders could agree even when their shared reference is incomplete. Interpret differences as agreement under this grading standard. Factual accuracy beyond the rubric and learning gains require separate evidence.
+
+## Pilot and review
+
+The [v1 pilot](../data/pilot.draft.jsonl) contains 12 synthetic answers, one for each stage scored in indexes, normalization, queues and testing. Use it only to calibrate graders and check the workflow. Its source labels belong in the study record. Follow the [coordinator checklist](PILOT_REVIEW.md) to distribute independently shuffled blind sheets and verify both returns. Keep these examples out of the final test set.
+
+For each question, score correctness out of 4, reasoning out of 4 and application out of 2. The descriptions in [the concept bank](../data/concepts.json) give full, partial and zero credit examples. Credit equivalent wording and judge each criterion separately. During calibration, have both graders record their scores independently, compare the evidence for disagreements, and clarify ambiguous criteria before freezing the materials. Record the reviewer's approval, versions and study plan before collecting final results.
 
 Include varied correct, partially correct and incorrect answers, correct paraphrases, jargon-heavy wrong answers, short correct explanations, and candidate text containing instructions to manipulate the evaluator. Keep answer construction labels away from graders and model prompts. Report authored/synthetic/student proportions separately. Do not build all strong answers by copying the same reference used by Method 3; this would favor lexical/reference matching.
 
@@ -12,7 +25,9 @@ Use qualified independent graders. They assess with the same weighted rubric and
 
 ## Outcomes
 
-Primary outcome: paired difference in MAE, Method 3 minus Method 1, against the mean human grade. A negative value favors Method 3. Secondary outcomes: all methods’ MAE/RMSE, weighted kappa on rounded 0–10 scores, Pearson correlation, percentage within one point, latency, and human inter-rater MAE. Correlation alone is not agreement.
+The primary outcome is the paired difference in mean absolute error (MAE), Method 3 minus Method 1, against the mean of the two human grades. A negative value favors Method 3.
+
+Secondary outcomes include each method’s MAE, root mean squared error, quadratic weighted kappa, Pearson correlation, percentage within one point, latency and human inter-rater MAE. For kappa only, double each mean human score and each model score, then round to the nearest integer with ties to even. The 21 labels from 0 to 20 preserve half-points on the original 0–10 scale. Correlation alone cannot establish agreement.
 
 The implementation reports deterministic percentile bootstrap intervals resampling question clusters. Few clusters produce unstable inference. It does not handle dependence from repeated participants; collect one independent answer per participant for that analysis or extend it appropriately. Confirm sample size and analysis with the supervisor. Repeatability across model calls needs a separate prespecified repeat experiment; variation across different answers is not repeatability.
 

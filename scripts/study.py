@@ -89,7 +89,7 @@ def main():
     if not args.offline_demo and not args.expert_reviewed:
         raise ValueError('Expert review sign-off is required before a live study run')
     config={'provider':os.environ.get('LLM_PROVIDER','openai'),'model':os.environ.get('LLM_MODEL'),'api_key':os.environ.get('LLM_API_KEY')}
-    if not args.offline_demo and (not config['model'] or not config['api_key'] or config['provider'] not in ('openai','gemini','anthropic')):
+    if not args.offline_demo and (not config['model'] or not config['api_key'] or config['provider'] not in ('openai','gemini','anthropic','groq')):
         raise ValueError('Set LLM_PROVIDER, LLM_MODEL and LLM_API_KEY for a live run')
     if not args.offline_demo and subprocess.check_output(['git','status','--porcelain'],text=True).strip():
         raise ValueError('Commit the reviewed code and content before a live study run')

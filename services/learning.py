@@ -17,8 +17,12 @@ def public_state(record):
     stage = record['stage']
     state = {'id': record['id'], 'concept_id': pack['id'], 'title': pack['title'],
              'stage': stage, 'history': json.loads(record['history']), 'content_status': pack['status']}
+    feedback_available = stage in ('learn', 'transfer', 'complete')
+    if not feedback_available:
+        for entry in state['history']:
+            entry.pop('evaluation', None)
     if stage in ('explain', 'defend', 'transfer'):
         state['question'] = pack[stage]
-    if stage in ('learn', 'transfer', 'complete'):
+    if feedback_available:
         state.update(lesson=pack['lesson'], activity=pack['activity'], sources=pack['sources'])
     return state

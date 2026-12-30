@@ -3,7 +3,6 @@ import json
 import math
 import re
 import time
-from services.llm_service import call_live_llm
 
 METHODS = ('method_1_general', 'method_2_rubric', 'method_3_rubric_ref')
 PROMPT_VERSION = 'edi-1'
@@ -85,14 +84,21 @@ def offline_semantic_evaluate(question, answer_text, evaluation_method=METHODS[2
     score = round(10 * len(found) / max(1, len(keywords)), 2)
     return {
         'overall_score': score, 'criterion_scores': {}, 'evidence_quotes': [],
-        'suggestions': ['Review these concepts in your explanation: ' + ', '.join(missing[:3])] if missing else ['Check your reasoning with a human reviewer; keyword coverage does not establish correctness.'],
+        'suggestions': ['Consider whether these terms fit your answer — ' + ', '.join(missing[:3]) + '.']
+                       if missing else ['You used all the listed terms. Ask a reviewer to check your reasoning.'],
         'followup_question': 'Explain why ' + (missing[0] if missing else 'your approach') + ' matters, using a concrete example.',
         'clarification_needed': len(tokens) < 5, 'review_flag': True,
-        'flag_reason': 'Offline keyword demonstration: may reward incorrect answers containing expected words. Not a mastery score.',
+        'flag_reason': 'This offline check can miss paraphrases. Matching words alone cannot verify your reasoning.',
         'unsupported_feedback_count': None, 'latency_ms': round((time.perf_counter()-start)*1000, 2),
         'token_cost': 0, 'engine': 'offline_lexical_demo', 'evaluation_method': evaluation_method,
         'prompt_version': PROMPT_VERSION, 'research_eligible': False,
     }
+
+
+def call_live_llm(*args, **kwargs):
+    # Keep the provider adapter out of offline runs while retaining the test seam.
+    from services.llm_service import call_live_llm as request_feedback
+    return request_feedback(*args, **kwargs)
 
 
 def evaluate_interview_response(question, answer_text, evaluation_method=METHODS[2], followup_answer=None, provider_config=None):

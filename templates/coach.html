@@ -1,8 +1,167 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explain, Defend, Improve</title><link rel="stylesheet" href="/static/css/coach.css"></head>
-<body><header><a href="/" class="brand">EDI <span>Learning lab</span></a><nav><button id="home">Practice</button><button id="research">Research status</button><button id="theme" aria-label="Toggle light and dark theme">◐ Theme</button></nav></header>
-<main><section class="intro"><div class="eyebrow">PLACEMENT FOUNDATIONS · MCA PROJECT</div><h1>Go beyond<br><em>the memorized answer.</em></h1><p>Explain a concept. Defend your reasoning. Learn one missing idea. Apply it to a new problem.</p><div class="notice">Pilot prototype · Content awaits expert review · Scores are feedback, not hiring decisions.</div></section>
-<section id="catalog"><div class="section-heading"><h2>Choose a concept</h2><span>12 focused learning loops</span></div><div id="concepts" class="grid"></div></section>
-<section id="workspace" hidden><div class="section-heading"><h2 id="concept-title"></h2><a id="export" href="#">Export session</a></div><ol id="steps" class="steps"></ol><article class="panel"><div id="stage-label" class="eyebrow"></div><h2 id="question"></h2><div id="lesson" hidden></div><form id="answer-form"><label id="answer-label" for="answer">Your explanation</label><textarea id="answer" required maxlength="10000" rows="6" placeholder="Use your own words and an example…"></textarea><div class="form-footer"><span>No name or email needed.</span><button class="primary" id="submit" type="submit">Continue</button></div></form><p id="complete-note" hidden>Loop completed. Your initial and transfer questions differ, so their score difference is not a measured learning gain. Ask a reviewer to assess your reasoning.</p></article><h3>Your learning trail</h3><div id="history"></div></section>
-<section id="research-panel" class="panel" hidden><div class="eyebrow">RESEARCH WORKSPACE</div><h2>Evidence before conclusions.</h2><p id="research-status"></p><div class="grid"><article><h3>01 · General</h3><p>Question + answer. No question-specific rubric or reference.</p></article><article><h3>02 · Rubric</h3><p>The same model, with weighted assessment criteria.</p></article><article><h3>03 · Reference</h3><p>The same model and rubric, plus concept reference material.</p></article></div><p>The controlled experiment runs through <code>python -m scripts.study</code>. Dataset provenance, model outputs and independent grading are recorded separately from practice sessions.</p><p>See the repository’s <strong>docs/RUNBOOK.md</strong> and <strong>docs/TEAM_PLAN.md</strong> for commands, ownership and review gates.</p></section>
-<p id="error" role="alert"></p></main><footer>Explain, Defend, Improve · A study of feedback reliability and conceptual reasoning.</footer><script src="/static/js/coach.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EDI Learning Lab · Interview practice</title>
+  <link rel="icon" href="/static/img/mark.svg">
+  <link rel="preload" as="font" href="/static/fonts/plus-jakarta.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/coach.css">
+  <script>try { if (localStorage.getItem('edi-light') === 'false') document.documentElement.className = 'dark'; } catch {}</script>
+  <script defer src="/static/js/coach.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#practice" aria-label="EDI Learning Lab home">
+      <img src="/static/img/mark.svg" width="40" height="40" alt="">EDI <span>Learning Lab</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#practice" id="home" aria-current="page"><i data-icon="book"></i>Practice</a>
+      <a href="#sessions" id="sessions"><i data-icon="history"></i>My sessions</a>
+      <a href="#research" id="research"><i data-icon="flask"></i>Research</a>
+    </nav>
+    <div class="utilities">
+      <span id="mode" hidden></span>
+      <button id="theme" class="icon-button" aria-label="Switch theme"><i data-icon="moon"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <div id="error" role="alert" hidden><span id="error-text"></span><button id="recover">Try again</button></div>
+  <section id="catalog" aria-labelledby="welcome">
+    <div class="hero">
+      <div class="eyebrow"><i data-icon="compass"></i>CS interview practice</div>
+      <h1 id="welcome">Explain. Defend. <em>Improve.</em></h1>
+      <p>Build confidence in CS fundamentals. Explain a concept, defend your reasoning, then apply it to a new problem.</p>
+      <div class="actions">
+        <button id="quick" class="primary" disabled><span id="quick-label">Start practice</span><i data-icon="right"></i></button>
+        <button id="how" class="text-button"><i data-icon="play"></i>How it works</button>
+      </div>
+    </div>
+    <div class="catalog-heading">
+      <h2 id="library">Choose a concept <span id="count"></span></h2>
+      <label class="search"><i data-icon="search"></i>
+        <input type="search" autocomplete="off" id="search" aria-label="Search concepts" placeholder="Search concepts…">
+        <kbd>/</kbd>
+      </label>
+    </div>
+    <div id="filters" role="group" aria-label="Filter concepts"></div>
+    <span id="matches" role="status" class="sr-only"></span>
+    <div id="concepts" class="grid" aria-labelledby="library"></div>
+    <div id="no-matches" class="empty" hidden>
+      <i data-icon="search"></i><h3 id="empty-heading">No matching concepts</h3>
+      <p id="empty-tip">Try another search or clear the filters.</p>
+      <button class="secondary" id="reset">Show all concepts</button>
+    </div>
+  </section>
+
+  <section id="workspace" aria-labelledby="concept-title" hidden>
+    <div class="work-nav">
+      <a href="#practice" class="back"><i data-icon="left"></i>Back to concepts</a>
+      <a id="export" class="secondary" download href="#"><i data-icon="download"></i>Export session</a>
+    </div>
+    <div class="topic">
+      <span id="topic-icon" class="tile"></span>
+      <h1 id="concept-title"></h1>
+    </div>
+    <ol id="steps" aria-label="Practice progress" class="steps"></ol>
+    <div class="columns">
+      <article class="panel sheet">
+        <div id="stage-label" class="eyebrow"></div>
+        <h2 id="question" tabindex="-1"></h2>
+        <div id="lesson" hidden></div>
+        <details id="inline-trail" hidden>
+          <summary id="review-label"></summary>
+        </details>
+        <form id="answer-form">
+          <div class="label-row">
+            <label id="answer-label" for="answer">Your explanation</label>
+            <span id="word-count"></span>
+          </div>
+          <textarea id="answer" required maxlength="10000" rows="6" aria-describedby="privacy"></textarea>
+          <div class="form-footer">
+            <span id="privacy"><i data-icon="lock"></i>Leave out personal details.</span>
+            <button class="primary" id="submit" type="submit"><span id="submit-label">Continue</span><i data-icon="right"></i></button>
+          </div>
+        </form>
+        <div id="complete-note" hidden>
+          <p>Compare your explanation with your solution to the new problem. What would you explain differently next time?</p>
+          <div class="actions"><a class="primary" href="#practice">Choose another concept<i data-icon="right"></i></a><button id="again" class="secondary"><i data-icon="repeat"></i>Practice again</button></div>
+        </div>
+      </article>
+      <aside>
+        <section class="panel tip" id="tip">
+          <div class="tip-image"></div>
+          <div class="tip-body">
+            <h3><i data-icon="bulb"></i><span id="hint-title"></span></h3>
+            <p id="hint"></p>
+          </div>
+        </section>
+        <div class="panel trail-panel" id="trail-panel">
+          <h3><i data-icon="history"></i>Your learning trail</h3>
+          <div id="history"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="past" aria-labelledby="past-heading" class="subpage" hidden>
+    <div class="eyebrow"><i data-icon="history"></i>Practice history</div>
+    <h1 id="past-heading">My sessions</h1>
+    <p>Continue a practice session or review your answers. This list stays in this browser tab.</p>
+    <div id="session-list"></div>
+    <div class="empty panel" id="no-sessions" hidden>
+      <i data-icon="book"></i><h2>Your first session starts here</h2>
+      <p>Choose a concept and write an explanation in your own words.</p>
+      <a class="primary" href="#practice">Explore concepts<i data-icon="right"></i></a>
+    </div>
+  </section>
+
+  <section id="research-panel" aria-labelledby="research-title" class="subpage" hidden>
+    <div class="eyebrow"><i data-icon="flask"></i>Research plan</div>
+    <h1 id="research-title">How closely do AI and human grades agree?</h1>
+    <p>We plan to test whether a language model agrees more closely with two independent human graders when it receives the rubric and reference they use.</p>
+    <div id="research-status" class="notice" role="status"></div>
+    <article class="panel protocol">
+      <h2>What each grader sees</h2>
+      <p>All three methods use the same model, settings and set of answers. Only the grading materials change.</p>
+      <table>
+        <thead><tr><th scope="col">Grader</th><th scope="col">Question &amp; answer</th><th scope="col">Rubric</th><th scope="col">Reference</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. General</th><td>Yes</td><td>No</td><td>No</td></tr>
+          <tr><th scope="row">2. Rubric</th><td>Yes</td><td>Yes</td><td>No</td></tr>
+          <tr><th scope="row">3. Reference</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Both human graders</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <p>The two human graders work independently. They award up to 4 points for correctness, 4 for reasoning and 2 for application. They cannot see the model output or each other’s grades.</p>
+    </article>
+    <div class="details">
+      <h2>How we’ll compare the methods</h2>
+      <p>For each answer, we’ll take the average of the two human scores and measure how far each model score falls from it. We’ll compare mean absolute error on the same answers. A lower error for Method 3 than Method 1 would favor sharing the rubric and reference.</p>
+      <p>We’ll report uncertainty, missing grades and failed model calls. Graders can share an error in the reference, and agreement alone cannot establish learning gains.</p>
+      <h2>What’s ready for review</h2>
+      <p>The draft pilot covers database indexes, normalization, stacks and queues, and testing. The 12 synthetic answers are for calibration only. Subject review and independent grading are pending. Practice sessions stay separate from the study.</p>
+    </div>
+  </section>
+  <noscript>Enable JavaScript to browse concepts and practice.</noscript>
+</main>
+<footer><div class="wrap"><span>EDI Learning Lab</span><span>Practice materials are drafts awaiting expert review.</span></div></footer>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="dialog-head">
+    <h2 id="guide-title">How practice works</h2>
+    <button class="icon-button" id="close" aria-label="Close guide"><i data-icon="close"></i></button>
+  </div>
+  <ol class="guide-steps">
+    <li><strong>Explain</strong>Describe a concept in your own words. Try a concrete example.</li>
+    <li><strong>Defend</strong>Answer a follow-up before seeing any feedback.</li>
+    <li><strong>Learn</strong>Read the lesson, check your feedback and try the activity.</li>
+    <li><strong>Transfer</strong>Apply the idea to a new scenario, then review or export your answers.</li>
+  </ol>
+  <p class="notice" id="guide-mode"></p>
+  <button class="primary" id="explore">Choose a concept<i data-icon="right"></i></button>
+</dialog>
+</body>
+</html>

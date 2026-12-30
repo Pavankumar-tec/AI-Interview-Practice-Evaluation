@@ -44,11 +44,17 @@ def analyze(records, reviews):
             return None
         return [round(float(v),4) for v in np.percentile([np.mean(values[index]) for index in bootstrap],[2.5,97.5])]
     results, errors = {}, {}
+    # Kappa uses half-point categories. Keep raw scores for the other metrics.
+    bins_true = np.rint(truth * 2).astype(int)
     for method in METHODS:
         pred = np.array([lookup[(sid,method)]['evaluation']['overall_score'] for sid in complete],dtype=float)
         err = abs(pred-truth);errors[method]=err
-        bins_true,bins_pred=np.rint(truth).astype(int),np.rint(pred).astype(int)
-        kappa = float(cohen_kappa_score(bins_true,bins_pred,labels=list(range(11)),weights='quadratic')) if len(set(bins_true)|set(bins_pred))>1 else None
+        bins_pred = np.rint(pred * 2).astype(int)
+        kappa = None
+        if len(set(bins_true) | set(bins_pred)) > 1:
+            kappa = float(cohen_kappa_score(
+                bins_true, bins_pred, labels=list(range(21)), weights='quadratic'
+            ))
         results[method] = {
             'mae':round(float(err.mean()),4), 'mae_question_bootstrap_ci95':interval(err),
             'rmse':round(float(np.sqrt(np.mean((pred-truth)**2))),4),

@@ -1,22 +1,43 @@
 """Local teaching prototype. Research collection uses the separate study CLI."""
+import argparse
 import json
 import os
 import sqlite3
 import uuid
+from contextlib import closing, contextmanager
+from pathlib import Path
+
 from flask import Flask, jsonify, render_template, request
-from config import DATABASE_PATH
+
 from services.learning import PACKS, PACK_MAP, public_state, question_for
 from services.evaluator import evaluate_interview_response
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 100_000
 
+FORCE_OFFLINE = False
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--offline', action='store_true',
+                        help='Use only local keyword feedback and a separate practice database.')
+    parser.add_argument('--port', type=int, help='Local HTTP port (default 5000).')
+    args = parser.parse_args()
+    FORCE_OFFLINE = args.offline
 
+if FORCE_OFFLINE:
+    DATABASE_PATH = Path(app.instance_path) / 'practice-demo.sqlite3'
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+else:
+    from config import DATABASE_PATH
+
+
+@contextmanager
 def connection():
-    conn = sqlite3.connect(DATABASE_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute('CREATE TABLE IF NOT EXISTS learning_sessions (id TEXT PRIMARY KEY, concept_id TEXT NOT NULL, stage TEXT NOT NULL, history TEXT NOT NULL)')
-    return conn
+    # The SQLite transaction context commits or rolls back but leaves the file open.
+    with closing(sqlite3.connect(DATABASE_PATH)) as conn, conn:
+        conn.row_factory = sqlite3.Row
+        conn.execute('CREATE TABLE IF NOT EXISTS learning_sessions (id TEXT PRIMARY KEY, concept_id TEXT NOT NULL, stage TEXT NOT NULL, history TEXT NOT NULL)')
+        yield conn
 
 
 @app.get('/')
@@ -29,11 +50,22 @@ def concepts():
     return jsonify([{'id': p['id'], 'title': p['title'], 'status': p['status']} for p in PACKS])
 
 
+def practice_provider():
+    return 'offline_semantic' if FORCE_OFFLINE else os.environ.get('LLM_PROVIDER', 'offline_semantic')
+
+
+@app.get('/api/practice-mode')
+def practice_mode():
+    return jsonify(mode='offline' if practice_provider() == 'offline_semantic' else 'live')
+
+
 @app.post('/api/learning/start')
 def start():
-    data = request.get_json() or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error='Expected a JSON object.'), 400
     cid = data.get('concept_id')
-    if cid not in PACK_MAP:
+    if not isinstance(cid, str) or cid not in PACK_MAP:
         return jsonify(error='Choose a valid concept.'), 400
     sid = str(uuid.uuid4())
     with connection() as conn:
@@ -53,7 +85,9 @@ def state(sid):
 
 @app.post('/api/learning/<sid>/advance')
 def advance(sid):
-    data = request.get_json() or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error='Expected a JSON object.'), 400
     with connection() as conn:
         record = conn.execute('SELECT * FROM learning_sessions WHERE id=?', (sid,)).fetchone()
     if record is None:
@@ -68,8 +102,8 @@ def advance(sid):
     history = json.loads(record['history'])
     entry = {'stage': stage, 'answer': answer.strip()}
     if stage != 'learn':
-        provider = os.environ.get('LLM_PROVIDER', 'offline_semantic')
-        config = {'provider': provider, 'model': os.environ.get('LLM_MODEL'), 'api_key': os.environ.get('LLM_API_KEY')}
+        provider = practice_provider()
+        config = {} if FORCE_OFFLINE else {'provider': provider, 'model': os.environ.get('LLM_MODEL'), 'api_key': os.environ.get('LLM_API_KEY')}
         if provider != 'offline_semantic' and (not config['model'] or not config['api_key']):
             return jsonify(error='Live mode requires server LLM_MODEL and LLM_API_KEY.'), 503
         try:
@@ -105,4 +139,6 @@ def research_status():
 
 
 if __name__ == '__main__':
-    app.run(host=os.environ.get('HOST', '127.0.0.1'), port=int(os.environ.get('PORT', 5000)), debug=False)
+    host = '127.0.0.1' if FORCE_OFFLINE else os.environ.get('HOST', '127.0.0.1')
+    port = args.port if args.port is not None else (5000 if FORCE_OFFLINE else int(os.environ.get('PORT', 5000)))
+    app.run(host=host, port=port, debug=False, load_dotenv=not FORCE_OFFLINE)
